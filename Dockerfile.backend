@@ -1,0 +1,22 @@
+﻿# ==========================================
+# Dockerfile.backend - Express + WebSocket
+# ==========================================
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Install dependencies
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+# Copy backend source
+COPY server/ ./server/
+COPY database/ ./database/
+COPY migrate.js ./
+
+EXPOSE 5000
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+  CMD wget -qO- http://localhost:5000/api/health || exit 1
+
+CMD ["node", "server/server.js"]
